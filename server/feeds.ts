@@ -478,7 +478,7 @@ function classifyContentType(url: string, title: string, categories: string[]): 
 }
 
 // ─── RSS Fetcher ──────────────────────────────────────────────────────────────
-async function safeFetch(url: string, timeout = 10000): Promise<string | null> {
+async function safeFetch(url: string, timeout = 25000, siteKey?: string): Promise<string | null> {
   try {
     const controller = new AbortController();
     const id = setTimeout(() => controller.abort(), timeout);
@@ -490,9 +490,14 @@ async function safeFetch(url: string, timeout = 10000): Promise<string | null> {
       },
     });
     clearTimeout(id);
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn(`[feeds] fetch non-OK for ${siteKey ?? url}: HTTP ${res.status}`);
+      return null;
+    }
     return await res.text();
-  } catch {
+  } catch (err: any) {
+    const reason = err?.name === "AbortError" ? `timeout after ${timeout}ms` : (err?.message ?? String(err));
+    console.warn(`[feeds] fetch failed for ${siteKey ?? url}: ${reason}`);
     return null;
   }
 }
@@ -682,7 +687,7 @@ export async function fetchAllSites(): Promise<{ articles: InsertArticle[]; site
 
   await Promise.all(
     sitesToFetch.map(async ({ siteKey, url }) => {
-      const xml = await safeFetch(url);
+      const xml = await safeFetch(url, 25000, siteKey);
       if (!xml) {
         siteResults[siteKey] = 0;
         return;
