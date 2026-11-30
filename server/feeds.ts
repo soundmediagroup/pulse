@@ -478,6 +478,22 @@ function classifyContentType(url: string, title: string, categories: string[]): 
 }
 
 // ─── RSS Fetcher ──────────────────────────────────────────────────────────────
+// Runs async work over a list with a bounded number of concurrent in-flight
+// operations. Firing all ~50 tracked-site fetches at once (plain Promise.all)
+// was overwhelming outbound connection establishment (TLS/DNS) under load,
+// causing widespread UND_ERR_CONNECT_TIMEOUT failures across unrelated
+// domains in the same cycle. Keeping concurrency modest avoids that.
+async function runWithConcurrency<T>(items: T[], limit: number, worker: (item: T) => Promise<void>): Promise<void> {
+  let index = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (index < items.length) {
+      const i = index++;
+      await worker(items[i]);
+    }
+  });
+  await Promise.all(runners);
+}
+
 async function safeFetch(url: string, timeout = 25000, siteKey?: string): Promise<string | null> {
   try {
     const controller = new AbortController();
@@ -686,18 +702,16 @@ export async function fetchAllSites(): Promise<{ articles: InsertArticle[]; site
     sitesToFetch = (Object.keys(SITES) as SiteKey[]).map(key => ({ siteKey: key, url: SITES[key].url }));
   }
 
-  await Promise.all(
-    sitesToFetch.map(async ({ siteKey, url }) => {
-      const xml = await safeFetch(url, 25000, siteKey);
-      if (!xml) {
-        siteResults[siteKey] = 0;
-        return;
-      }
-      const parsed = parseRss(xml, siteKey);
-      siteResults[siteKey] = parsed.length;
-      allArticles.push(...parsed);
-    })
-  );
+  await runWithConcurrency(sitesToFetch, 8, async ({ siteKey, url }) => {
+    const xml = await safeFetch(url, 25000, siteKey);
+    if (!xml) {
+      siteResults[siteKey] = 0;
+      return;
+    }
+    const parsed = parseRss(xml, siteKey);
+    siteResults[siteKey] = parsed.length;
+    allArticles.push(...parsed);
+  });
 
   return { articles: allArticles, siteResults };
 }
