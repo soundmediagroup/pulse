@@ -496,7 +496,8 @@ async function safeFetch(url: string, timeout = 25000, siteKey?: string): Promis
     }
     return await res.text();
   } catch (err: any) {
-    const reason = err?.name === "AbortError" ? `timeout after ${timeout}ms` : (err?.message ?? String(err));
+    const cause = err?.cause ? ` | cause: ${err.cause?.code ?? err.cause?.message ?? String(err.cause)}` : "";
+    const reason = (err?.name === "AbortError" ? `timeout after ${timeout}ms` : (err?.message ?? String(err))) + cause;
     console.warn(`[feeds] fetch failed for ${siteKey ?? url}: ${reason}`);
     return null;
   }
