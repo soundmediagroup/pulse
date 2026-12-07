@@ -314,6 +314,7 @@ export const ADVERTISER_OFFER_TEMPLATE = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHT
 </tr>
 </tbody>
 </table>
+<p style="font-family: 'Inter', Arial, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: #4ade80; margin: 10px 0 0 0; text-align: center;">SAVE $1,000 EVERY MONTH</p>
 </td>
 </tr>
 </tbody>
@@ -339,6 +340,7 @@ export const ADVERTISER_OFFER_TEMPLATE = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHT
 </tr>
 </tbody>
 </table>
+<p style="font-family: 'Inter', Arial, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: #4ade80; margin: 10px 0 0 0; text-align: center;">SAVE $1,000 EVERY MONTH</p>
 </td>
 </tr>
 </tbody>
@@ -347,7 +349,8 @@ export const ADVERTISER_OFFER_TEMPLATE = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHT
 </tr>
 </tbody>
 </table>
-<p class="body-copy" style="font-family: 'Inter', Arial, Helvetica, sans-serif; font-size: 14px; line-height: 23px; font-weight: 400; color: #b8b4ae; margin: 18px 0 20px 0;">That means more display weight, more editorial reviews, deeper partner discounts and greater reach &mdash; for the number you were already planning to spend. Available to <strong style="color: #f0ede8;">every former StereoNET trade partner, and any brand coming on board for the first time</strong>, on new <strong style="color: #f0ede8;">12‑month agreements</strong>.</p>
+<p class="body-copy" style="font-family: 'Inter', Arial, Helvetica, sans-serif; font-size: 14px; line-height: 23px; font-weight: 400; color: #b8b4ae; margin: 18px 0 14px 0;">That means more display weight, more editorial reviews, deeper partner discounts and greater reach &mdash; for the number you were already planning to spend. Available to <strong style="color: #f0ede8;">every former StereoNET trade partner, and any brand coming on board for the first time</strong>, on new <strong style="color: #f0ede8;">12‑month agreements</strong>.</p>
+<p class="body-copy" style="font-family: 'Inter', Arial, Helvetica, sans-serif; font-size: 14px; line-height: 23px; font-weight: 400; color: #b8b4ae; margin: 0 0 20px 0;"><strong style="color: #f0ede8;">Already on Bronze?</strong> Nothing changes automatically &mdash; your current price and inclusions stay exactly as they are, no action needed. But if you choose to upgrade before 31 December, you'll move straight to <strong style="color: #f0ede8;">GOLD inclusions at SILVER pricing</strong> &mdash; more than triple the exposure you currently get.</p>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #1a1a1a; border: 1px solid #2a2a2a;">
 <tbody>
 <tr>
