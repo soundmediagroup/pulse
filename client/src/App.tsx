@@ -13,6 +13,7 @@ import Analytics from "./pages/Analytics";
 import Pitch from "./pages/Pitch";
 import Leads from "./pages/Leads";
 import Retailers from "./pages/Retailers";
+import AdvertiserOffer from "./pages/AdvertiserOffer";
 import AskStereonet from "./pages/AskStereonet";
 // PitchPublic was retired in the PITCH ↔ Media Kit unification — the
 // /pitch/<slug> public viewer is gone; new proposals are viewed under
@@ -59,6 +60,7 @@ function TabNav() {
     ...(isLoggedIn ? [{ path: "/pitch", label: "PITCH" }] : []),
     ...(isLoggedIn ? [{ path: "/retailers", label: "Retailers" }] : []),
     ...(isLoggedIn ? [{ path: "/ask-stereonet", label: "Ask StereoNET" }] : []),
+    ...(me?.role === "admin" ? [{ path: "/advertiser-offer", label: "Advertiser Offer" }] : []),
     ...(me?.role === "admin" ? [{ path: "/admin", label: "Admin" }] : []),
   ];
 
@@ -179,6 +181,7 @@ export default function App() {
               <Route path="/retailers" component={Retailers} />
               <Route path="/ask-stereonet" component={AskStereonet} />
               <Route path="/media-kits" component={MediaKits} />
+              <Route path="/advertiser-offer" component={AdvertiserOffer} />
               <Route path="/admin" component={Admin} />
               <Route component={NotFound} />
             </Switch>

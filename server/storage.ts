@@ -208,6 +208,26 @@ try { sqlite.exec(`ALTER TABLE media_kit_shares ADD COLUMN acceptance_ip TEXT`);
 try { sqlite.exec(`ALTER TABLE media_kit_shares ADD COLUMN acceptance_user_agent TEXT`); } catch {}
 // Backfill: scrub prospect_name/prospect_company on internal-preview-% shares (they should be NULL so the hero shows the kit label, not "Prepared for StereoNET (preview)")
 try { sqlite.prepare(`UPDATE media_kit_shares SET prospect_name = NULL, prospect_company = NULL WHERE slug LIKE 'internal-preview-%'`).run(); } catch {}
+// Advertiser Offer outreach — one-by-one personalised sends of the EDM offer
+// template from PULSE (admin-only tool). Each row is one actual send.
+try {
+  sqlite.exec(`CREATE TABLE IF NOT EXISTS advertiser_offer_sends (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    recipient_name TEXT NOT NULL,
+    recipient_email TEXT NOT NULL,
+    recipient_company TEXT,
+    intro_text TEXT,
+    subject TEXT NOT NULL,
+    lead_id INTEGER REFERENCES pitch_inbound_leads(id) ON DELETE SET NULL,
+    sent_by TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'sent',
+    error TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
+  sqlite.exec(`CREATE INDEX IF NOT EXISTS idx_advertiser_offer_sends_created ON advertiser_offer_sends(created_at DESC)`);
+  sqlite.exec(`CREATE INDEX IF NOT EXISTS idx_advertiser_offer_sends_email ON advertiser_offer_sends(recipient_email)`);
+} catch {}
+
 // Activity log for proposal lifecycle events (sent, viewed, accepted, declined, changes_requested, kit_updated)
 try {
   sqlite.exec(`CREATE TABLE IF NOT EXISTS proposal_events (

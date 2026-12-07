@@ -15,6 +15,7 @@ import { saveAttachment, serialiseAttachment, getAttachmentById, pruneOrphanedAt
 import { registerPitchRoutes } from "./pitch";
 import { registerMediaKitRoutes } from "./media-kit";
 import { registerLeadsRoutes } from "./leads";
+import { registerAdvertiserOfferRoutes } from "./advertiser-offer";
 import { registerRetailerRoutes } from "./retailers";
 import { registerAskStereonetRoutes } from "./ask-stereonet";
 import { registerDiscoveryLearningRoutes, ensureLearningSchema, learnCategoriesFromDismissals, rebuildPositiveBrands, clusterHotStories, computeSiteHealth, getActiveCategorySuppressions, getPositiveBrandsSet, getOpenHotClusters } from "./discovery-learning";
@@ -37,6 +38,7 @@ export async function registerRoutes(httpServer: Server, app: Express) {
   // Media Kits — register the interactive media kit + share routes
   registerMediaKitRoutes(app);
   registerLeadsRoutes(app);
+  registerAdvertiserOfferRoutes(app);
   registerRetailerRoutes(app);
   registerAskStereonetRoutes(app);
 
