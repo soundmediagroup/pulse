@@ -1293,6 +1293,7 @@ export async function registerRoutes(httpServer: Server, app: Express) {
       username: user?.username || null,
       role: user?.role || "user",
       redline_access: dbUser?.redline_access || 0,
+      advertiser_offer_regions: (dbUser as any)?.advertiser_offer_regions || "",
       impersonating: user?.originalAdmin || null,
     });
   });
@@ -1481,6 +1482,13 @@ export async function registerRoutes(httpServer: Server, app: Express) {
 
   // Set which lead regions this user receives notifications for.
   // Value: 'all' OR a CSV from {anz, uk_eu, na, asia, global}. Empty string = opt out.
+  app.patch("/api/admin/users/:id/advertiser-offer-regions", requireAdmin, (req: any, res: any) => {
+    const id = Number(req.params.id);
+    const regions = String(req.body?.advertiser_offer_regions || "").split(",").map((s: string) => s.trim()).filter((s: string) => s === "anz" || s === "uk").join(",");
+    sqlite.prepare(`UPDATE users SET advertiser_offer_regions = ? WHERE id = ?`).run(regions, id);
+    res.json({ ok: true, advertiser_offer_regions: regions });
+  });
+
   app.patch("/api/admin/users/:id/notify-regions", requireAdmin, (req: any, res: any) => {
     const id = parseInt(req.params.id);
     const raw = String(req.body?.notify_regions ?? "").trim().toLowerCase();

@@ -231,6 +231,13 @@ try {
 // created for it, so the send log can show real open tracking (view_count /
 // first_viewed_at) instead of just "sent".
 try { sqlite.exec(`ALTER TABLE advertiser_offer_sends ADD COLUMN share_id INTEGER REFERENCES media_kit_shares(id) ON DELETE SET NULL`); } catch {}
+// Advertiser Offer is now region-gated (anz, uk, ...). Existing rows predate
+// multi-region support and were all ANZ sends, so backfill them as such.
+try { sqlite.exec(`ALTER TABLE advertiser_offer_sends ADD COLUMN region TEXT NOT NULL DEFAULT 'anz'`); } catch {}
+try { sqlite.exec(`CREATE INDEX IF NOT EXISTS idx_advertiser_offer_sends_region ON advertiser_offer_sends(region)`); } catch {}
+// Per-user Advertiser Offer region access (CSV, e.g. 'anz', 'uk', 'anz,uk').
+// role='admin' users always see every region regardless of this column.
+try { sqlite.exec(`ALTER TABLE users ADD COLUMN advertiser_offer_regions TEXT NOT NULL DEFAULT ''`); } catch {}
 
 // Activity log for proposal lifecycle events (sent, viewed, accepted, declined, changes_requested, kit_updated)
 try {
@@ -1089,8 +1096,8 @@ export interface IStorage {
   getArticlesByAuthor(author: string): { title: string; url: string; published_date: string; type: string | null; brands: string | null }[];
   getAuthorStats(author: string): { thisWeek: number; thisMonth: number; allTime: number; rank: number; totalAuthors: number; streak: number; firstMoverPct: number; latestArticle: { title: string; url: string; published_date: string } | null } | null;
   getAuthorStreaks(): { author: string; streak: number }[];
-  getUsers(): { id: number; username: string; role: string; created_at: string; last_login: string | null; redline_access: number; pitch_access: string; email: string; full_name: string; notify_regions: string }[];
-  getUser(username: string): { id: number; username: string; password: string; role: string; redline_access: number; pitch_access?: string } | undefined;
+  getUsers(): { id: number; username: string; role: string; created_at: string; last_login: string | null; redline_access: number; pitch_access: string; email: string; full_name: string; notify_regions: string; advertiser_offer_regions: string }[];
+  getUser(username: string): { id: number; username: string; password: string; role: string; redline_access: number; pitch_access?: string; advertiser_offer_regions?: string } | undefined;
   setPitchAccess(id: number, level: "none" | "view" | "edit" | "admin"): void;
   setUserEmail(id: number, email: string | null): void;
   setUserFullName(id: number, fullName: string | null): void;
@@ -2670,11 +2677,11 @@ export const storage: IStorage = {
   },
 
   getUsers() {
-    return sqlite.prepare(`SELECT id, username, role, created_at, last_login, redline_access, COALESCE(pitch_access, 'none') AS pitch_access, COALESCE(email, '') AS email, COALESCE(full_name, '') AS full_name, COALESCE(notify_regions, '') AS notify_regions FROM users ORDER BY role DESC, username ASC`).all() as any;
+    return sqlite.prepare(`SELECT id, username, role, created_at, last_login, redline_access, COALESCE(pitch_access, 'none') AS pitch_access, COALESCE(email, '') AS email, COALESCE(full_name, '') AS full_name, COALESCE(notify_regions, '') AS notify_regions, COALESCE(advertiser_offer_regions, '') AS advertiser_offer_regions FROM users ORDER BY role DESC, username ASC`).all() as any;
   },
 
   getUser(username: string) {
-    return sqlite.prepare(`SELECT id, username, password, role, redline_access, COALESCE(pitch_access, 'none') AS pitch_access FROM users WHERE username = ?`).get(username) as { id: number; username: string; password: string; role: string; redline_access: number; pitch_access: string } | undefined;
+    return sqlite.prepare(`SELECT id, username, password, role, redline_access, COALESCE(pitch_access, 'none') AS pitch_access, COALESCE(advertiser_offer_regions, '') AS advertiser_offer_regions FROM users WHERE username = ?`).get(username) as { id: number; username: string; password: string; role: string; redline_access: number; pitch_access: string; advertiser_offer_regions: string } | undefined;
   },
 
   // For outbound prospect emails: who's the human sender? Used to set the

@@ -17,6 +17,7 @@ interface UserRow {
   email: string;
   full_name: string;
   notify_regions: string;
+  advertiser_offer_regions: string;
 }
 
 const NOTIFY_REGIONS_OPTIONS: { key: string; label: string }[] = [
@@ -25,6 +26,14 @@ const NOTIFY_REGIONS_OPTIONS: { key: string; label: string }[] = [
   { key: "na",     label: "North America" },
   { key: "asia",   label: "Asia" },
   { key: "global", label: "Global / Other" },
+];
+
+// Advertiser Offer access is separate from (and narrower than) lead-notification
+// regions above — it's which region's cold-outreach EDM tool this user can send
+// from, not which leads they get pinged about.
+const ADVERTISER_OFFER_REGIONS_OPTIONS: { key: string; label: string }[] = [
+  { key: "anz", label: "ANZ" },
+  { key: "uk",  label: "UK" },
 ];
 
 type AdminTab = "users" | "settings" | "top-picks" | "learning" | "audit";
@@ -213,6 +222,16 @@ function UsersTab() {
       toast({ title: "Lead notification regions updated" });
     },
     onError: () => toast({ title: "Failed to update regions", variant: "destructive" }),
+  });
+
+  const advertiserOfferRegionsMutation = useMutation({
+    mutationFn: ({ id, advertiser_offer_regions }: { id: number; advertiser_offer_regions: string }) =>
+      apiRequest("PATCH", `/api/admin/users/${id}/advertiser-offer-regions`, { advertiser_offer_regions }).then(r => r.json()),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({ title: "Advertiser Offer access updated" });
+    },
+    onError: () => toast({ title: "Failed to update Advertiser Offer access", variant: "destructive" }),
   });
 
   return (
@@ -438,6 +457,34 @@ function UsersTab() {
                         })}
                         {(!user.notify_regions || user.notify_regions === "") && (
                           <span className="text-[10px] text-muted-foreground/70 italic">Not receiving lead notifications</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-muted-foreground">Advertiser Offer access:</span>
+                        {ADVERTISER_OFFER_REGIONS_OPTIONS.map(opt => {
+                          const cur = new Set((user.advertiser_offer_regions || "").split(",").map(s => s.trim()).filter(Boolean));
+                          const on = cur.has(opt.key);
+                          return (
+                            <button
+                              key={opt.key}
+                              onClick={() => {
+                                const next = new Set(cur);
+                                if (on) next.delete(opt.key); else next.add(opt.key);
+                                const csv = Array.from(next).join(",");
+                                advertiserOfferRegionsMutation.mutate({ id: user.id, advertiser_offer_regions: csv });
+                              }}
+                              className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${on ? "bg-[#e8312a]/20 text-[#e8312a]" : "bg-muted text-muted-foreground hover:text-foreground"}`}
+                              title={`Toggle ${opt.label} Advertiser Offer access`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                        {user.role === "admin" && (
+                          <span className="text-[10px] text-muted-foreground/70 italic">(admins see every region regardless)</span>
+                        )}
+                        {user.role !== "admin" && (!user.advertiser_offer_regions || user.advertiser_offer_regions === "") && (
+                          <span className="text-[10px] text-muted-foreground/70 italic">No Advertiser Offer access</span>
                         )}
                       </div>
                     </div>

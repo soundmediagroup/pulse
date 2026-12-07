@@ -36,7 +36,7 @@ function TabNav() {
   const [loc] = useHashLocation();
   // Check if user is admin
   const qc = useQueryClient();
-  const { data: me } = useQuery<{ username: string; role: string; redline_access: number; impersonating: string | null }>({
+  const { data: me } = useQuery<{ username: string; role: string; redline_access: number; advertiser_offer_regions?: string; impersonating: string | null }>({
     queryKey: ["/api/admin/me"],
     queryFn: () => apiRequest("GET", "/api/admin/me").then(r => r.json()),
     staleTime: 300000,
@@ -60,7 +60,7 @@ function TabNav() {
     ...(isLoggedIn ? [{ path: "/pitch", label: "PITCH" }] : []),
     ...(isLoggedIn ? [{ path: "/retailers", label: "Retailers" }] : []),
     ...(isLoggedIn ? [{ path: "/ask-stereonet", label: "Ask StereoNET" }] : []),
-    ...(me?.role === "admin" ? [{ path: "/advertiser-offer", label: "Advertiser Offer" }] : []),
+    ...(me?.role === "admin" || (me?.advertiser_offer_regions || "").length > 0 ? [{ path: "/advertiser-offer", label: "Advertiser Offer" }] : []),
     ...(me?.role === "admin" ? [{ path: "/admin", label: "Admin" }] : []),
   ];
 
