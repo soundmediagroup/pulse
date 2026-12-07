@@ -227,6 +227,10 @@ try {
   sqlite.exec(`CREATE INDEX IF NOT EXISTS idx_advertiser_offer_sends_created ON advertiser_offer_sends(created_at DESC)`);
   sqlite.exec(`CREATE INDEX IF NOT EXISTS idx_advertiser_offer_sends_email ON advertiser_offer_sends(recipient_email)`);
 } catch {}
+// Links an Advertiser Offer send to the per-recipient media_kit_shares row
+// created for it, so the send log can show real open tracking (view_count /
+// first_viewed_at) instead of just "sent".
+try { sqlite.exec(`ALTER TABLE advertiser_offer_sends ADD COLUMN share_id INTEGER REFERENCES media_kit_shares(id) ON DELETE SET NULL`); } catch {}
 
 // Activity log for proposal lifecycle events (sent, viewed, accepted, declined, changes_requested, kit_updated)
 try {

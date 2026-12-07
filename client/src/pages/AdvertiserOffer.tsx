@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Send, Eye, EyeOff, ShieldAlert, CheckCircle2, XCircle } from "lucide-react";
+import { Send, Eye, EyeOff, ShieldAlert, CheckCircle2, XCircle, MailOpen, ExternalLink } from "lucide-react";
 
 interface SendRow {
   id: number;
@@ -23,6 +23,10 @@ interface SendRow {
   status: string;
   error: string | null;
   created_at: string;
+  kit_link: string | null;
+  kit_views: number | null;
+  kit_first_viewed: string | null;
+  opened: boolean;
 }
 
 export default function AdvertiserOffer() {
@@ -154,6 +158,7 @@ export default function AdvertiserOffer() {
                     <th className="py-2 pr-4">Company</th>
                     <th className="py-2 pr-4">Intro</th>
                     <th className="py-2 pr-4">Status</th>
+                    <th className="py-2 pr-4">Opened?</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -171,6 +176,20 @@ export default function AdvertiserOffer() {
                           <span className="inline-flex items-center gap-1 text-green-500"><CheckCircle2 className="w-3.5 h-3.5" /> Sent</span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-red-500" title={s.error || ""}><XCircle className="w-3.5 h-3.5" /> Failed</span>
+                        )}
+                      </td>
+                      <td className="py-2 pr-4">
+                        {s.opened ? (
+                          <span className="inline-flex items-center gap-1 text-green-500" title={s.kit_first_viewed ? `First opened ${new Date(s.kit_first_viewed + "Z").toLocaleString()}` : ""}>
+                            <MailOpen className="w-3.5 h-3.5" /> Opened{s.kit_views ? ` (${s.kit_views})` : ""}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">Not yet</span>
+                        )}
+                        {s.kit_link && (
+                          <a href={s.kit_link} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center text-muted-foreground hover:text-foreground" title="Open their tracked ANZ media kit link">
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
                         )}
                       </td>
                     </tr>

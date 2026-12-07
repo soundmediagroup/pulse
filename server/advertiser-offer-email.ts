@@ -363,7 +363,7 @@ export const ADVERTISER_OFFER_TEMPLATE = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHT
 <tbody>
 <tr>
 <td align="center" class="primary-cta"><!--[if mso]>
-<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="https://www.stereonet.com/advertising?utm_source=newsletter&utm_medium=email&utm_campaign=downturn_tier_upgrade&utm_content=primary_cta" style="height:58px;v-text-anchor:middle;width:300px;" arcsize="0%" strokecolor="#E8230A" fillcolor="#E8230A">
+<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{magic_link}}" style="height:58px;v-text-anchor:middle;width:300px;" arcsize="0%" strokecolor="#E8230A" fillcolor="#E8230A">
 <w:anchorlock/>
 <center style="color:#ffffff;font-family:'Inter',Arial,sans-serif;font-size:16px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">LOCK IN MY RATE →</center>
 </v:roundrect>
@@ -371,7 +371,7 @@ export const ADVERTISER_OFFER_TEMPLATE = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHT
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="border-collapse: separate; box-shadow: 0 4px 16px rgba(232,35,10,0.35);">
 <tbody>
 <tr>
-<td bgcolor="#E8230A" style="background-color: #e8230a; padding: 20px 44px; font-family: 'Inter', Arial, sans-serif; font-size: 16px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; mso-padding-alt: 20px 44px; border: 2px solid #E8230A;"><a href="https://www.stereonet.com/advertising?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=downturn_tier_upgrade&amp;utm_content=primary_cta" target="_blank" style="color: #ffffff; text-decoration: none; display: inline-block;" rel="noopener">LOCK IN MY RATE &rarr;</a></td>
+<td bgcolor="#E8230A" style="background-color: #e8230a; padding: 20px 44px; font-family: 'Inter', Arial, sans-serif; font-size: 16px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; mso-padding-alt: 20px 44px; border: 2px solid #E8230A;"><a href="{{magic_link}}" target="_blank" style="color: #ffffff; text-decoration: none; display: inline-block;" rel="noopener">LOCK IN MY RATE &rarr;</a></td>
 </tr>
 </tbody>
 </table>
@@ -461,7 +461,7 @@ export const ADVERTISER_OFFER_TEMPLATE = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHT
 </tr>
 <tr>
 <td align="center" class="secondary-cta"><!--[if mso]>
-<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="https://www.stereonet.com/advertising?utm_source=newsletter&utm_medium=email&utm_campaign=downturn_tier_upgrade&utm_content=media_kit_cta" style="height:48px;v-text-anchor:middle;width:230px;" arcsize="0%" strokecolor="#E8230A" fillcolor="#141414">
+<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{magic_link}}" style="height:48px;v-text-anchor:middle;width:230px;" arcsize="0%" strokecolor="#E8230A" fillcolor="#141414">
 <w:anchorlock/>
 <center style="color:#E8230A;font-family:'Inter',Arial,sans-serif;font-size:14px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">REQUEST A MEDIA KIT →</center>
 </v:roundrect>
@@ -469,7 +469,7 @@ export const ADVERTISER_OFFER_TEMPLATE = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHT
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
 <tbody>
 <tr>
-<td style="background-color: #141414; padding: 15px 30px; font-family: 'Inter', Arial, sans-serif; font-size: 14px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; border: 2px solid #E8230A; mso-padding-alt: 15px 30px;"><a href="https://www.stereonet.com/advertising?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=downturn_tier_upgrade&amp;utm_content=media_kit_cta" target="_blank" style="color: #e8230a; text-decoration: none; display: inline-block;" rel="noopener">REQUEST A MEDIA KIT &rarr;</a></td>
+<td style="background-color: #141414; padding: 15px 30px; font-family: 'Inter', Arial, sans-serif; font-size: 14px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; border: 2px solid #E8230A; mso-padding-alt: 15px 30px;"><a href="{{magic_link}}" target="_blank" style="color: #e8230a; text-decoration: none; display: inline-block;" rel="noopener">REQUEST A MEDIA KIT &rarr;</a></td>
 </tr>
 </tbody>
 <!--<![endif]--></table>
@@ -599,8 +599,9 @@ export function escapeHtml(s: string): string {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 
-export function buildAdvertiserOfferEmail(args: { introText?: string }): { subject: string; html: string } {
+export function buildAdvertiserOfferEmail(args: { introText?: string; magicLink: string }): { subject: string; html: string } {
   const introBlock = buildIntroBlockHtml(args.introText || "");
-  const html = ADVERTISER_OFFER_TEMPLATE.replace("{{intro_block}}", introBlock);
+  let html = ADVERTISER_OFFER_TEMPLATE.replace("{{intro_block}}", introBlock);
+  html = html.split("{{magic_link}}").join(args.magicLink);
   return { subject: ADVERTISER_OFFER_SUBJECT, html };
 }
