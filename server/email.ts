@@ -40,7 +40,7 @@ export async function sendEmail(args: SendArgs): Promise<{ ok: boolean; error?: 
   // The individual sender still appears via Reply-To + CC so replies route
   // back to them. Previously we used "<sender> (StereoNET)" but it read
   // too personal and not enough brand.
-  const fromName = defaultFromName;
+  const fromName = args.fromName || defaultFromName;
   const replyTo = args.replyTo || catchAll;
 
   const toLower = args.to.trim().toLowerCase();

@@ -88,6 +88,7 @@ export function registerAdvertiserOfferRoutes(app: Express) {
       subject,
       html,
       fromName: "Marc @ StereoNET",
+      bcc: "jasonsexton@stereonet.com",
     });
 
     const sentBy = req.session?.username || "unknown";
