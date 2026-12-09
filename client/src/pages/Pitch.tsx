@@ -418,6 +418,7 @@ function PitchWizard({ onClose, onCreated }: { onClose: () => void; onCreated: (
     client_logo_url: "",
     client_contact_name: "",
     client_contact_email: "",
+    additional_recipients: [] as Array<{ name?: string; email: string }>,
     client_region: "",
     brands: [] as string[],
     base_tier: "silver",
@@ -505,6 +506,7 @@ function PitchWizard({ onClose, onCreated }: { onClose: () => void; onCreated: (
         brands: brandsInput.split(",").map((s: string) => s.trim()).filter(Boolean),
         competitors: competitorsInput.split(",").map((s: string) => s.trim()).filter(Boolean),
         notify_emails: emailsInput.split(",").map((s: string) => s.trim()).filter(Boolean),
+        additional_recipients: (form.additional_recipients || []).filter((r: any) => r?.email && r.email.trim()),
       };
       const r = await apiRequest("POST", "/api/pitch", payload);
       const j = await r.json();
@@ -560,6 +562,10 @@ function PitchWizard({ onClose, onCreated }: { onClose: () => void; onCreated: (
                   <input className="input" value={form.client_contact_email} onChange={e => update({ client_contact_email: e.target.value })} placeholder="nuno@innuos.com" />
                 </Field>
               </div>
+              <RecipientList
+                value={form.additional_recipients}
+                onChange={(next) => update({ additional_recipients: next })}
+              />
               <div className="grid grid-cols-2 gap-3">
                 <LogoUploader value={form.client_logo_url} onChange={url => update({ client_logo_url: url })} />
                 <Field label="Region focus">

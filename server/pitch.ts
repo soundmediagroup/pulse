@@ -2163,7 +2163,7 @@ export function registerPitchRoutes(app: Express) {
     sqlite.prepare(`UPDATE pitch_proposals SET
         regions_json = ?, billing_company_name = ?, billing_address = ?,
         accounts_contacts_json = ?, audience_overrides_json = ?, proposed_start_date = ?,
-        proposal_type = ?
+        proposal_type = ?, additional_recipients_json = ?
       WHERE slug = ?
     `).run(
       JSON.stringify(body.regions || []),
@@ -2173,6 +2173,7 @@ export function registerPitchRoutes(app: Express) {
       body.audience_overrides ? JSON.stringify(body.audience_overrides) : null,
       body.proposed_start_date ?? null,
       proposalType,
+      JSON.stringify(body.additional_recipients || []),
       slug
     );
     const id = Number(result.lastInsertRowid);
