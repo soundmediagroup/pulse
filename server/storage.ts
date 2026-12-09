@@ -188,7 +188,22 @@ try { sqlite.exec(`ALTER TABLE users ADD COLUMN notify_regions TEXT NOT NULL DEF
 try { sqlite.exec(`ALTER TABLE users ADD COLUMN email TEXT`); } catch {}
 try { sqlite.exec(`ALTER TABLE users ADD COLUMN full_name TEXT`); } catch {}
 // Backfill display name from username for anyone who hasn't set one yet.
-try { sqlite.prepare(`UPDATE users SET full_name = CASE WHEN username LIKE '%@%' THEN REPLACE(SUBSTR(username, 1, INSTR(username,'@')-1), '.', ' ') ELSE username END WHERE full_name IS NULL OR full_name = ''`).run(); } catch {}
+// Only do this when the email local-part is dot-separated (e.g. "marc.rushton@")
+// — that's the only case we can confidently turn into a real name. For
+// concatenated handles with no separator (e.g. "marcrushton@"), title-casing
+// the raw string just produces the literal username ("marcrushton") as the
+// From-name on sent emails, which is wrong and worse than leaving it blank —
+// an empty full_name correctly falls back to the "StereoNET" brand From-name
+// (see server/email.ts) until an admin sets a real display name in Settings.
+try {
+  const noName = sqlite.prepare(`SELECT id, username FROM users WHERE (full_name IS NULL OR full_name = '') AND username LIKE '%.%@%'`).all() as { id: number; username: string }[];
+  const titleCase = sqlite.prepare(`UPDATE users SET full_name = ? WHERE id = ?`);
+  for (const u of noName) {
+    const local = u.username.slice(0, u.username.indexOf("@"));
+    const name = local.split(".").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+    if (name) titleCase.run(name, u.id);
+  }
+} catch {}
 // MEDIA KIT SHARES — proposal lifecycle state
 // draft | sent | viewed | accepted | declined | changes_requested
 try { sqlite.exec(`ALTER TABLE media_kit_shares ADD COLUMN proposal_state TEXT NOT NULL DEFAULT 'draft'`); } catch {}
